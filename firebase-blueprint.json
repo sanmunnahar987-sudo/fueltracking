@@ -1,0 +1,78 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "System users including pump owners and regular users",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "admin", "owner"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Pump": {
+      "title": "Pump",
+      "description": "Fuel pump details and stock status",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "address": { "type": "string" },
+        "district": { "type": "string" },
+        "area": { "type": "string" },
+        "contact": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "fuelStatus": {
+          "type": "object",
+          "properties": {
+            "petrol": { "type": "string", "enum": ["available", "limited", "outOfStock"] },
+            "diesel": { "type": "string", "enum": ["available", "limited", "outOfStock"] },
+            "octane": { "type": "string", "enum": ["available", "limited", "outOfStock"] }
+          }
+        },
+        "lastUpdated": { "type": "string", "format": "date-time" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          }
+        }
+      },
+      "required": ["name", "district", "ownerUid"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User reports for incorrect information",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "pumpId": { "type": "string" },
+        "userUid": { "type": "string" },
+        "type": { "type": "string", "enum": ["wrongInfo", "noFuel"] },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["pending", "verified", "rejected"] }
+      },
+      "required": ["pumpId", "type"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/pumps/{pumpId}": {
+      "schema": "Pump",
+      "description": "Fuel pump data"
+    },
+    "/reports/{reportId}": {
+      "schema": "Report",
+      "description": "User reports"
+    }
+  }
+}
